@@ -6,6 +6,8 @@ import '../../../core/domain/models.dart';
 import '../../../core/presentation/common_widgets.dart';
 import '../../../core/providers.dart';
 import '../../../core/utils/error_messages.dart';
+import '../documents/booking_invoice.dart';
+import 'booking_invoice_button.dart';
 
 class BookingDetailScreen extends ConsumerWidget {
   const BookingDetailScreen({required this.orderId, super.key});
@@ -55,10 +57,10 @@ class BookingDetailScreen extends ConsumerWidget {
       (sum, payment) => sum + payment.amount,
     );
     final balance = (order.total - paid).clamp(0, order.total).toDouble();
-    final paymentStatus = paid <= 0
-        ? 'Unpaid'
-        : balance <= 0.001
+    final paymentStatus = balance <= 0.001
         ? 'Paid'
+        : paid <= 0
+        ? 'Unpaid'
         : 'Part-paid';
     final deliveryStaff = state.staffList
         .where((item) => item.id == delivery?.staffId)
@@ -94,6 +96,18 @@ class BookingDetailScreen extends ConsumerWidget {
                     ),
                     StatusBadge(order.status),
                     _PaymentStatusBadge(paymentStatus),
+                    if (order.status != 'Cancelled')
+                      BookingInvoiceButton(
+                        orderNumber: order.number,
+                        buildInvoice: () => buildBookingInvoice(
+                          agency: state.settings,
+                          order: order,
+                          customer: customer,
+                          product: product,
+                          payments: payments,
+                          paymentStatus: paymentStatus,
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -164,7 +178,7 @@ class BookingDetailScreen extends ConsumerWidget {
                     children: [
                       _DetailRow(
                         'Product',
-                        '${product?.name ?? 'Unknown product'} · ${product?.sizeKg ?? 0} kg',
+                        '${product?.name ?? 'Unknown product'} · ${product?.sizeLabel ?? '—'} kg',
                       ),
                       _DetailRow('Quantity', '${order.quantity}'),
                       _DetailRow(

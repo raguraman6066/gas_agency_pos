@@ -109,14 +109,15 @@ class Product {
   final String id;
   final String name;
   final String type;
-  final int sizeKg;
+  final double sizeKg;
+  String get sizeLabel => sizeKg.toString().replaceFirst(RegExp(r'\.0$'), '');
   final double price;
   final bool active;
 
   Product copyWith({
     String? name,
     String? type,
-    int? sizeKg,
+    double? sizeKg,
     double? price,
     bool? active,
   }) => Product(
@@ -141,7 +142,7 @@ class Product {
     id: map['id'].toString(),
     name: map['name'] as String,
     type: map['type'] as String,
-    sizeKg: (map['size_kg'] as num).toInt(),
+    sizeKg: (map['size_kg'] as num).toDouble(),
     price: (map['price'] as num).toDouble(),
     active: map['active'] as bool? ?? true,
   );

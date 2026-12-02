@@ -20,7 +20,7 @@ Future<void> main() async {
     );
     repository = SupabaseAgencyRepository(Supabase.instance.client);
   } else {
-    repository = DummyAgencyRepository();
+    repository = DummyAgencyRepository.empty();
   }
   runApp(
     ProviderScope(

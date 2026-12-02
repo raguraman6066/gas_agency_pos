@@ -8,16 +8,33 @@ class DummyAgencyRepository implements AgencyRepository {
     _seed();
   }
 
+  DummyAgencyRepository.empty();
+
   final _uuid = const Uuid();
-  late List<Customer> _customers;
-  late List<Product> _products;
-  late List<AgencyOrder> _orders;
-  late List<Delivery> _deliveries;
-  late List<Inventory> _inventory;
-  late List<Payment> _payments;
-  late List<StaffMember> _staff;
-  late List<InventoryMovement> _movements;
-  int _nextOrder = 1003;
+  List<Customer> _customers = [];
+  List<Product> _products = [];
+  List<AgencyOrder> _orders = [];
+  List<Delivery> _deliveries = [];
+  List<Inventory> _inventory = [];
+  List<Payment> _payments = [];
+  List<InventoryMovement> _movements = [];
+  int _nextOrder = 1001;
+  final List<StaffMember> _staff = [
+    const StaffMember(
+      id: 's1',
+      name: 'Anil Kumar',
+      email: 'admin@gasagency.demo',
+      phone: '9876500001',
+      role: 'Admin',
+    ),
+    const StaffMember(
+      id: 's2',
+      name: 'Suresh Rao',
+      email: 'staff@gasagency.demo',
+      phone: '9876500002',
+      role: 'Staff',
+    ),
+  ];
   AgencySettings _settings = const AgencySettings();
 
   @override
@@ -38,6 +55,7 @@ class DummyAgencyRepository implements AgencyRepository {
     movements: List.unmodifiable(_movements),
   );
   void _seed() {
+    _nextOrder = 1003;
     final now = DateTime.now();
     _products = const [
       Product(
@@ -76,22 +94,6 @@ class DummyAgencyRepository implements AgencyRepository {
         area: 'North Park',
         createdAt: customerSince,
         type: 'Commercial',
-      ),
-    ];
-    _staff = [
-      const StaffMember(
-        id: 's1',
-        name: 'Anil Kumar',
-        email: 'admin@gasagency.demo',
-        phone: '9876500001',
-        role: 'Admin',
-      ),
-      const StaffMember(
-        id: 's2',
-        name: 'Suresh Rao',
-        email: 'staff@gasagency.demo',
-        phone: '9876500002',
-        role: 'Staff',
       ),
     ];
     final pending = AgencyOrder(
@@ -721,7 +723,7 @@ class DummyAgencyRepository implements AgencyRepository {
     final valid = switch (kind) {
       'Adjustment' =>
         damagedChange == 0 && (filledChange != 0 || emptyChange != 0),
-      'Distributor receipt' =>
+      'Distributor receipt' || 'Purchase' =>
         filledChange >= 0 &&
             emptyChange >= 0 &&
             (filledChange > 0 || emptyChange > 0) &&

@@ -33,6 +33,20 @@ extension _InventoryWorkflow on _OperationsScreenState {
     final empty = TextEditingController(text: '0');
     final note = TextEditingController();
     final key = GlobalKey<FormState>();
+    String? validateQuantity(String? value) {
+      final count = int.tryParse(value ?? '');
+      if (kind != 'Purchase') {
+        return count == null ? 'Enter a whole number, such as 5 or -2.' : null;
+      }
+      if (count == null || count < 0) {
+        return 'Enter zero or a positive whole number.';
+      }
+      if (int.tryParse(filled.text) == 0 && int.tryParse(empty.text) == 0) {
+        return 'Enter at least one purchased cylinder.';
+      }
+      return null;
+    }
+
     await _dialogForm(
       title:
           'Adjust ${_productName(ref.read(agencyControllerProvider), inventory.productId)} stock',
@@ -47,6 +61,7 @@ extension _InventoryWorkflow on _OperationsScreenState {
                 for (final option in [
                   'Adjustment',
                   'Distributor receipt',
+                  'Purchase',
                   'Exchange',
                   'Damage',
                 ])
@@ -55,6 +70,10 @@ extension _InventoryWorkflow on _OperationsScreenState {
               onChanged: (value) => setDialogState(() => kind = value!),
             ),
             const SizedBox(height: 12),
+            if (kind == 'Purchase')
+              const Text(
+                'Enter the number of full or empty cylinders purchased.',
+              ),
             if (kind == 'Damage')
               const Text(
                 'Enter a negative full or empty count to move cylinders to damaged stock.',
@@ -65,19 +84,23 @@ extension _InventoryWorkflow on _OperationsScreenState {
               ),
             _field(
               filled,
-              'Filled cylinder change (+ or -)',
-              keyboardType: const TextInputType.numberWithOptions(signed: true),
-              validator: (value) => int.tryParse(value ?? '') == null
-                  ? 'Enter a whole number, such as 5 or -2.'
-                  : null,
+              kind == 'Purchase'
+                  ? 'Full cylinders purchased'
+                  : 'Filled cylinder change (+ or -)',
+              keyboardType: TextInputType.numberWithOptions(
+                signed: kind != 'Purchase',
+              ),
+              validator: validateQuantity,
             ),
             _field(
               empty,
-              'Empty cylinder change (+ or -)',
-              keyboardType: const TextInputType.numberWithOptions(signed: true),
-              validator: (value) => int.tryParse(value ?? '') == null
-                  ? 'Enter a whole number, such as 5 or -2.'
-                  : null,
+              kind == 'Purchase'
+                  ? 'Empty cylinders purchased'
+                  : 'Empty cylinder change (+ or -)',
+              keyboardType: TextInputType.numberWithOptions(
+                signed: kind != 'Purchase',
+              ),
+              validator: validateQuantity,
             ),
             _field(note, 'Reason / note', validator: _required, maxLines: 2),
           ],

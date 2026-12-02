@@ -86,9 +86,12 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   TextField(
                     controller: details,
-                    maxLines: 3,
+                    minLines: 3,
+                    maxLines: 7,
                     decoration: const InputDecoration(
                       labelText: 'Address and contact details',
+                      helperText: 'Add GSTIN: on a separate line to show it on the invoice.',
+                      helperMaxLines: 3,
                     ),
                   ),
                   const SizedBox(height: 12),

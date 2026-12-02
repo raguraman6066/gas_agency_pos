@@ -232,7 +232,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
                                 (product) => DropdownMenuItem(
                                   value: product.id,
                                   child: Text(
-                                    '${product.name} · ${product.type} · ${product.sizeKg} kg · ${money(product.price)}',
+                                    '${product.name} · ${product.type} · ${product.sizeLabel} kg · ${money(product.price)}',
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),

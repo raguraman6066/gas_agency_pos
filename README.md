@@ -2,7 +2,7 @@
 
 A responsive Flutter application for everyday gas-agency work: customers, products, orders, deliveries, cylinder stock, manually recorded payments, reports and staff profiles.
 
-## Run the dummy-data application
+## Run the local demo
 
 ```powershell
 flutter pub get
@@ -15,7 +15,7 @@ Demo sign-in:
 - Staff: `staff@gasagency.demo`
 - Password: `demo123`
 
-The local demo starts with two customers, two products, two bookings and deliveries, two staff profiles, and one sample payment. Changes remain in memory for the current app run and are reset when it restarts.
+The local demo starts with empty business tables and two demo sign-ins. Changes remain in memory for the current app run and are reset when it restarts. Use Supabase for records that need to persist.
 
 ## Supabase setup
 

@@ -8,6 +8,8 @@ import '../../../core/presentation/common_widgets.dart';
 import '../../../core/providers.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/download_text.dart';
+import '../../bookings/documents/booking_invoice.dart';
+import '../../bookings/presentation/booking_invoice_button.dart';
 
 part '../../customers/presentation/customers_screen.dart';
 part '../../bookings/presentation/bookings_screen.dart';
@@ -307,11 +309,16 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
               SizedBox(
                 height: 45,
                 child: Row(
-                  children: const [
-                    Expanded(flex: 4, child: _TableHeader('RECORD')),
-                    Expanded(flex: 3, child: _TableHeader('DETAILS')),
-                    Expanded(flex: 2, child: _TableHeader('STATUS')),
-                    SizedBox(width: _desktopActionsWidth),
+                  children: [
+                    const Expanded(flex: 4, child: _TableHeader('RECORD')),
+                    const Expanded(flex: 3, child: _TableHeader('DETAILS')),
+                    const Expanded(flex: 2, child: _TableHeader('STATUS')),
+                    SizedBox(
+                      width: _desktopActionsWidth,
+                      child: widget.module == 'Orders'
+                          ? const Center(child: _TableHeader('INVOICE'))
+                          : null,
+                    ),
                   ],
                 ),
               ),
@@ -560,6 +567,7 @@ class _RecordRow {
     required this.subtitle,
     required this.detail,
     this.extraDetails,
+    this.trailingAction,
     this.status,
     required this.action,
     required this.menu,
@@ -568,6 +576,7 @@ class _RecordRow {
   final String subtitle;
   final String detail;
   final Widget? extraDetails;
+  final Widget? trailingAction;
   final String? status;
   final VoidCallback action;
   final List<_Action> menu;
@@ -634,7 +643,9 @@ class _MobileRecord extends StatelessWidget {
               const SizedBox(width: 8),
               StatusBadge(row.status!),
             ],
-            if (row.menu.isNotEmpty)
+            if (row.trailingAction case final action?)
+              action
+            else if (row.menu.isNotEmpty)
               PopupMenuButton<int>(
                 itemBuilder: (context) => row.menu
                     .asMap()
@@ -734,27 +745,29 @@ class _DesktopRecord extends StatelessWidget {
           ),
           SizedBox(
             width: _desktopActionsWidth,
-            child: row.menu.isEmpty
-                ? null
-                : PopupMenuButton<int>(
-                    itemBuilder: (context) => row.menu
-                        .asMap()
-                        .entries
-                        .map(
-                          (entry) => PopupMenuItem(
-                            value: entry.key,
-                            child: Row(
-                              children: [
-                                Icon(entry.value.icon, size: 17),
-                                const SizedBox(width: 9),
-                                Text(entry.value.label),
-                              ],
-                            ),
-                          ),
-                        )
-                        .toList(),
-                    onSelected: (index) => row.menu[index].run(),
-                  ),
+            child:
+                row.trailingAction ??
+                (row.menu.isEmpty
+                    ? null
+                    : PopupMenuButton<int>(
+                        itemBuilder: (context) => row.menu
+                            .asMap()
+                            .entries
+                            .map(
+                              (entry) => PopupMenuItem(
+                                value: entry.key,
+                                child: Row(
+                                  children: [
+                                    Icon(entry.value.icon, size: 17),
+                                    const SizedBox(width: 9),
+                                    Text(entry.value.label),
+                                  ],
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        onSelected: (index) => row.menu[index].run(),
+                      )),
           ),
         ],
       ),

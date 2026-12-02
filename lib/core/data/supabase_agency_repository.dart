@@ -122,7 +122,20 @@ class SupabaseAgencyRepository implements AgencyRepository {
 
   @override
   Future<void> saveProduct(Product product) async {
-    await _client.from('products').upsert(product.toMap());
+    try {
+      await _client.from('products').upsert(product.toMap());
+    } on PostgrestException catch (error) {
+      if (error.code == '22P02' &&
+          error.message.contains('invalid input syntax for type integer') &&
+          product.sizeKg != product.sizeKg.truncateToDouble()) {
+        throw StateError(
+          'This database still stores cylinder sizes as whole numbers. '
+          'Apply the decimal cylinder sizes and purchases migration in '
+          'Supabase, then try again.',
+        );
+      }
+      rethrow;
+    }
   }
 
   @override

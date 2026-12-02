@@ -15,13 +15,13 @@ extension _ProductsWorkflow on _OperationsScreenState {
           _filter == 'Inactive' && product.active) {
         continue;
       }
-      if (!matches('${product.name} ${product.type} ${product.sizeKg}')) {
+      if (!matches('${product.name} ${product.type} ${product.sizeLabel}')) {
         continue;
       }
       rows.add(
         _RecordRow(
           title: product.name,
-          subtitle: '${product.type} · ${product.sizeKg} kg',
+          subtitle: '${product.type} · ${product.sizeLabel} kg',
           detail: money(product.price),
           status: product.active ? 'Active' : 'Inactive',
           action: () => _productForm(product),
@@ -44,7 +44,7 @@ extension _ProductsWorkflow on _OperationsScreenState {
 
   Future<void> _productForm([Product? old]) async {
     final name = TextEditingController(text: old?.name ?? '');
-    final size = TextEditingController(text: (old?.sizeKg ?? 14).toString());
+    final size = TextEditingController(text: old?.sizeLabel ?? '14');
     final price = TextEditingController(
       text: old?.price.toStringAsFixed(0) ?? '',
     );
@@ -75,11 +75,15 @@ extension _ProductsWorkflow on _OperationsScreenState {
             _field(
               size,
               'Cylinder size (kg)',
-              keyboardType: TextInputType.number,
-              validator: (value) =>
-                  int.tryParse(value ?? '') == null || int.parse(value!) <= 0
-                  ? 'Enter a valid size.'
-                  : null,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              validator: (value) {
+                final kg = double.tryParse(value?.trim() ?? '');
+                return kg == null || !kg.isFinite || kg <= 0
+                    ? 'Enter a size greater than zero, such as 14.2.'
+                    : null;
+              },
             ),
             _field(
               price,
@@ -104,7 +108,7 @@ extension _ProductsWorkflow on _OperationsScreenState {
               id: old?.id ?? _uuid.v4(),
               name: name.text.trim(),
               type: type,
-              sizeKg: int.parse(size.text),
+              sizeKg: double.parse(size.text.trim()),
               price: double.parse(price.text),
               active: old?.active ?? true,
             ),

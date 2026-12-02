@@ -19,15 +19,22 @@ extension _OrdersWorkflow on _OperationsScreenState {
           .where((item) => item.id == order.customerId)
           .firstOrNull;
       final customer = customerRecord?.name ?? 'Unknown customer';
-      final product = _productName(state, order.productId);
-      final paid = state.paymentList
+      final productRecord = state.productList
+          .where((item) => item.id == order.productId)
+          .firstOrNull;
+      final product = productRecord?.name ?? 'Unknown product';
+      final payments = state.paymentList
           .where((payment) => payment.orderId == order.id)
-          .fold<double>(0, (total, payment) => total + payment.amount);
+          .toList();
+      final paid = payments.fold<double>(
+        0,
+        (total, payment) => total + payment.amount,
+      );
       final balance = (order.total - paid).clamp(0, order.total);
-      final paymentStatus = paid <= 0
-          ? 'Unpaid'
-          : balance <= 0.001
+      final paymentStatus = balance <= 0.001
           ? 'Paid'
+          : paid <= 0
+          ? 'Unpaid'
           : 'Part-paid';
       if (!matches(
         '${order.number} $customer ${customerRecord?.phone ?? ''} ${customerRecord?.consumerNumber ?? ''} $product ${bookingStatusLabel(order.status)} $paymentStatus',
@@ -43,6 +50,22 @@ extension _OrdersWorkflow on _OperationsScreenState {
           action: () =>
               context.push('/orders/${Uri.encodeComponent(order.id)}'),
           menu: const [],
+          trailingAction: order.status == 'Cancelled'
+              ? null
+              : BookingInvoiceButton(
+                  key: ValueKey(order.id),
+                  compact: true,
+                  orderNumber: order.number,
+                  buildInvoice: () => buildBookingInvoice(
+                    agency: state.settings,
+                    order: order,
+                    customer: customerRecord,
+                    product: productRecord,
+                    payments: payments
+                      ..sort((left, right) => right.date.compareTo(left.date)),
+                    paymentStatus: paymentStatus,
+                  ),
+                ),
         ),
       );
     }

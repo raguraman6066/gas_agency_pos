@@ -25,6 +25,66 @@ void main() {
     expect(snapshot.movements, hasLength(2));
   });
 
+  test('fresh demo starts empty and retains the admin sign-in', () async {
+    final fresh = DummyAgencyRepository.empty();
+    await fresh.signIn('admin@gasagency.demo', 'demo123');
+    final snapshot = await fresh.load();
+    expect(snapshot.customers, isEmpty);
+    expect(snapshot.products, isEmpty);
+    expect(snapshot.orders, isEmpty);
+    expect(snapshot.deliveries, isEmpty);
+    expect(snapshot.inventory, isEmpty);
+    expect(snapshot.payments, isEmpty);
+    expect(snapshot.movements, isEmpty);
+    expect(snapshot.staff.any((member) => member.role == 'Admin'), isTrue);
+  });
+
+  test('product sizes preserve fractions and display whole sizes cleanly', () {
+    final product = Product.fromMap({
+      'id': 'p1',
+      'name': 'Domestic LPG',
+      'type': 'Domestic',
+      'size_kg': 14.2,
+      'price': 980,
+    });
+    expect(product.sizeLabel, '14.2');
+    expect(product.toMap()['size_kg'], 14.2);
+    expect(product.copyWith(sizeKg: 14).sizeLabel, '14');
+  });
+
+  test('purchases add stock and are recorded in movement history', () async {
+    final before = (await repository.load()).inventory.first;
+    await repository.adjustInventory(
+      before.productId,
+      3,
+      1,
+      'Invoice 102',
+      kind: 'Purchase',
+    );
+    await expectLater(
+      repository.adjustInventory(
+        before.productId,
+        -1,
+        0,
+        'Invalid purchase',
+        kind: 'Purchase',
+      ),
+      throwsStateError,
+    );
+
+    final snapshot = await repository.load();
+    final after = snapshot.inventory.first;
+    expect(after.available, before.available + 3);
+    expect(after.empty, before.empty + 1);
+    expect(after.booked, before.booked);
+    final movement = snapshot.movements.singleWhere(
+      (entry) => entry.kind == 'Purchase',
+    );
+    expect(movement.note, 'Invoice 102');
+    expect(movement.filledChange, 3);
+    expect(movement.emptyChange, 1);
+  });
+
   test('customer tax and gas service fields survive map conversion', () {
     final customer = Customer(
       id: 'customer-1',

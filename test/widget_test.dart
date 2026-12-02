@@ -201,9 +201,33 @@ void main() {
 
     expect(find.text('GA-1001'), findsOneWidget);
     expect(find.text('Aarav Sharma'), findsOneWidget);
+    expect(
+      find.widgetWithText(OutlinedButton, 'Download invoice'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Booking total'), findsOneWidget);
     expect(find.text('Payment history'), findsOneWidget);
     expect(find.text('Delivery'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('bookings list shows a download action for each active booking', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1100, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          agencyRepositoryProvider.overrideWithValue(DummyAgencyRepository()),
+        ],
+        child: const MaterialApp(home: Scaffold(body: BookingsScreen())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('INVOICE'), findsOneWidget);
+    expect(find.byTooltip('Download invoice'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 
